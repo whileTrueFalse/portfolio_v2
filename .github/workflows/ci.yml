@@ -1,0 +1,46 @@
+name: CI
+
+# Catch it here rather than on the live site.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - run: npm ci
+
+      - name: Type and template check
+        run: npm run check
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Production build
+        run: npx vite build
+
+      - name: Fail if a personal document is committed
+        run: |
+          if git ls-files | grep -Ei '\.pdf$|^uploads/'; then
+            echo "A PDF or an uploads folder is tracked. The CV carries a passport number."
+            exit 1
+          fi
+
+      # The unit tests cover content.ts, but the page title, meta description
+      # and social cards live in index.html where no test can see them.
+      - name: Fail if private details reach the built output
+        run: |
+          if grep -riE 'kolhapur|sponsorship|indian citizen' dist index.html; then
+            echo "A personal detail is published. The page says India only, and states no citizenship or visa status."
+            exit 1
+          fi

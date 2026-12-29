@@ -1,0 +1,588 @@
+:root {
+  /* Surfaces — near-black terminal ground */
+  --surface-0: #090909;
+  --surface-1: #121214;
+  --surface-2: #17171a;
+  --surface-3: #1d1d21;
+  --black: var(--surface-0);
+  --panel: var(--surface-1);
+  --panel-2: var(--surface-2);
+
+  --grey: #6d6d6d;
+  --grey-deep: #4a4a4a;
+
+  /* Text roles */
+  --text-1: #e9e7e4;
+  --text-2: #9b9995;
+  --text-3: #6e6c69;
+  --text: var(--text-1);
+  --muted: var(--text-2);
+
+  --line: rgba(255, 255, 255, 0.13);
+  --line-soft: rgba(255, 255, 255, 0.07);
+
+  /* Two reds, both sampled off blood-lang.org: the brighter one is what
+     survives as small text on black, the deeper one is what fills marks
+     and bars where a large area of bright red would shout. */
+  --accent-400: #ff6274;
+  --accent-500: #ff4258;
+  --accent-fill: #dc1f3a;
+  --accent-600: #a81530;
+  --accent-wash: rgba(220, 31, 58, 0.14);
+  --on-accent: #090909;
+  --orange: var(--accent-500);
+
+  /* Monospace runs wide, so this sits below a sans equivalent — but the
+     previous values were tuned for a 930px column and read as small once the
+     page went full width. The display sizes scale harder with the viewport
+     than the body sizes, so headings grow into a wide screen while running
+     text stays at a comfortable size. */
+  --fs-xs: 13px;
+  --fs-sm: 14.5px;
+  --fs-base: 17px;
+  --fs-md: clamp(18.5px, 1rem + 0.5vw, 22px);
+  --fs-lg: clamp(21px, 1.05rem + 1.3vw, 32px);
+  --fs-xl: clamp(26px, 1.15rem + 2.5vw, 50px);
+  --fs-2xl: clamp(32px, 1.15rem + 4.4vw, 76px);
+  --fs-3xl: clamp(40px, 1.15rem + 7vw, 128px);
+
+  /* Spacing */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 14px;
+  --s-4: 20px;
+  --s-5: 28px;
+  --s-6: 40px;
+  --s-7: 56px;
+  --s-8: 80px;
+  /* Vertical rhythm scales with the viewport rather than sitting at one
+     fixed value, so a tall desktop gets room and a phone does not waste it. */
+  --sec-y: clamp(44px, 6vw, 110px);
+  --sec-y-tight: clamp(28px, 4vw, 72px);
+
+  /* Page width. The reference runs everything in one ~930px centred column,
+     which on a wide monitor leaves most of the screen empty and makes the
+     whole page read as a narrow strip. This fills the display instead: the
+     gutter grows with the viewport, and the cap only engages on very wide
+     screens, where it stops the figures from stretching past the point where
+     they are still legible. */
+  --measure: 1660px;
+  --gutter: clamp(16px, 5vw, 80px);
+  /* The label rail scales too, otherwise a fixed 225px looks stranded
+     beside a content column three times wider than it was designed for. */
+  --lane-w: clamp(150px, 15vw, 280px);
+
+  /* Motion tiers — state, reveal and hero move at different speeds (skill §7) */
+  --t-fast: 140ms;
+  --t-base: 320ms;
+  --t-slow: 700ms;
+  --e-out: cubic-bezier(0.22, 0.7, 0.2, 1);
+  --e-soft: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Terminal surfaces are square; radii stay near zero deliberately */
+  --r-sm: 2px;
+  --r-md: 3px;
+  --r-lg: 4px;
+  --r-pill: 2px;
+
+  /* Minimum comfortable hit area (skill §2) */
+  --control: 44px;
+
+  --font: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--surface-0);
+  color: var(--text-1);
+  font-family: var(--font);
+  font-size: var(--fs-base);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+p,
+figure,
+dl,
+dd {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-500);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+::selection {
+  background: var(--accent-fill);
+  color: var(--on-accent);
+}
+
+/* Centred, but wide enough that the content occupies the display rather
+   than sitting as a column in the middle of it. */
+.shell {
+  width: 100%;
+  max-width: calc(var(--measure) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* The repeating unit of the page: a narrow left rail carrying the section
+   name and a one-line claim, and a wide right column carrying the thing
+   itself. No borders, no alternating tone — separation is whitespace. */
+.lane {
+  display: grid;
+  grid-template-columns: var(--lane-w) minmax(0, 1fr);
+  gap: var(--s-5);
+  align-items: start;
+}
+
+.lane > .lane-side {
+  position: sticky;
+  top: var(--s-6);
+}
+
+.lane-title {
+  margin: 0;
+  font-size: var(--fs-md);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-1);
+}
+
+.lane-claim {
+  margin-top: var(--s-3);
+  font-size: var(--fs-sm);
+  line-height: 1.65;
+  color: var(--text-2);
+}
+
+.lane-link {
+  display: inline-block;
+  margin-top: var(--s-3);
+  font-size: var(--fs-sm);
+  color: var(--accent-500);
+  text-decoration: none;
+}
+
+.lane-link:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 860px) {
+  .lane {
+    grid-template-columns: 1fr;
+    gap: var(--s-4);
+  }
+
+  .lane > .lane-side {
+    position: static;
+  }
+}
+
+/* Shared type -------------------------------------------------------- */
+
+.eyebrow {
+  font-size: var(--fs-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+/* Mono is already wide and even, so it needs far less negative tracking
+   than a grotesk at the same size. */
+.display {
+  font-weight: 500;
+  font-size: var(--fs-xl);
+  line-height: 1.05;
+  letter-spacing: -0.012em;
+}
+
+.lede {
+  font-size: var(--fs-md);
+  line-height: 1.6;
+  color: var(--text-2);
+  max-width: 46ch;
+}
+
+/* Controls ----------------------------------------------------------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--control);
+  text-decoration: none;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  padding: 0 24px;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  cursor: pointer;
+  background: transparent;
+  color: var(--text-1);
+  transition:
+    background var(--t-fast) var(--e-out),
+    color var(--t-fast) var(--e-out),
+    border-color var(--t-fast) var(--e-out);
+}
+
+.btn:hover {
+  border-color: var(--text-1);
+}
+
+.btn.solid {
+  background: var(--accent-fill);
+  border-color: var(--accent-fill);
+  color: var(--on-accent);
+}
+
+.btn.solid:hover {
+  background: var(--accent-400);
+  border-color: var(--accent-400);
+}
+
+.btn .arrow {
+  order: -1;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-left: -10px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  font-size: var(--fs-sm);
+  line-height: 1;
+  transition: transform var(--t-base) var(--e-out);
+}
+
+.btn .arrow::before {
+  content: '→';
+}
+
+.btn:hover .arrow {
+  transform: translateX(3px);
+}
+
+.btn.solid .arrow {
+  border-color: rgba(25, 8, 0, 0.45);
+}
+
+/* Pills used across sections, all meeting the hit-area minimum */
+.pill-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control);
+  padding: 0 18px;
+  background: transparent;
+  color: var(--text-1);
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  text-align: left;
+  transition:
+    border-color var(--t-fast) var(--e-out),
+    background var(--t-fast) var(--e-out),
+    color var(--t-fast) var(--e-out);
+}
+
+.pill-btn:hover {
+  border-color: var(--text-1);
+}
+
+/* Section banding ----------------------------------------------------
+   Deliberately flat. An earlier build alternated two tones with a
+   hairline between them; Blood does neither — it runs one unbroken dark
+   ground the whole way down and lets the left rail mark where you are.
+   Both classes are kept so sections do not need rewriting. */
+
+.band,
+.band-alt {
+  position: relative;
+  background-color: transparent;
+}
+
+/* Numbered section labels, so the page reads as a document with a length */
+
+.sec-label {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-bottom: var(--s-3);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.sec-label .idx {
+  color: var(--accent-500);
+  font-variant-numeric: tabular-nums;
+}
+
+.sec-label .rule {
+  flex: 1;
+  height: 1px;
+  background: var(--line-soft);
+  transform: translateY(-3px);
+}
+
+/* Section headers ---------------------------------------------------- */
+
+.sec-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: var(--s-6);
+  align-items: end;
+  margin-bottom: clamp(32px, 5vw, 64px);
+}
+
+@media (max-width: 980px) {
+  .sec-head {
+    grid-template-columns: 1fr;
+    align-items: start;
+    gap: var(--s-4);
+  }
+}
+
+/* Dot grid ----------------------------------------------------------- */
+
+.dots {
+  background-image: radial-gradient(
+    rgba(255, 255, 255, 0.16) 1px,
+    transparent 1.1px
+  );
+  background-size: 16px 16px;
+}
+
+/* Split headings ----------------------------------------------------- */
+
+.split-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.06em;
+}
+
+.split-inner {
+  display: inline-block;
+  will-change: transform;
+}
+
+/* Reveal ------------------------------------------------------------- */
+
+/* Driven by an IntersectionObserver rather than scroll events, so jumping
+   to a section by link, keyboard or rail can never leave it blank. */
+
+[data-reveal] {
+  opacity: 1;
+}
+
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity var(--t-base) var(--e-out),
+    transform var(--t-base) var(--e-out);
+}
+
+.js [data-reveal].in {
+  opacity: 1;
+  transform: none;
+}
+
+/* The hero block arrives as a short stagger rather than all at once. */
+.js .hero [data-reveal]:nth-child(2) {
+  transition-delay: 70ms;
+}
+.js .hero [data-reveal]:nth-child(3) {
+  transition-delay: 140ms;
+}
+.js .hero [data-reveal]:nth-child(4) {
+  transition-delay: 210ms;
+}
+.js .hero [data-reveal]:nth-child(5) {
+  transition-delay: 280ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Terminal primitives ------------------------------------------------
+   Shared by the prose, panels and measurement rows so each section is
+   built from the same small set of parts rather than its own styling. */
+
+/* Inline highlighted term — a key phrase lifted out of running prose by
+   setting it solid in the accent, the way a highlighter pen would. */
+.term {
+  padding: 0.1em 0.36em;
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  font-weight: 700;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.term.plain {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-1);
+  font-weight: 500;
+}
+
+/* Bordered panel with a label strip, the page's default container. */
+.frame {
+  border: 1px solid var(--line);
+  background: var(--surface-1);
+}
+
+.frame > .frame-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 34px;
+  padding: 0 var(--s-3);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.frame > .frame-body {
+  padding: var(--s-4);
+}
+
+/* Tab strip for alternate views of the same panel. */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.tabs button {
+  min-height: 34px;
+  padding: 0 var(--s-3);
+  border: 0;
+  border-right: 1px solid var(--line);
+  background: transparent;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    color var(--t-fast) var(--e-out),
+    background var(--t-fast) var(--e-out);
+}
+
+.tabs button:hover {
+  color: var(--text-1);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.tabs button[aria-selected='true'] {
+  color: var(--accent-500);
+  background: var(--accent-wash);
+}
+
+/* Dithered measurement bar. Deliberately not a solid fill: the dot grid is
+   the same one used behind the sections, clipped to the measured width, so
+   density reads as magnitude. Used by the repo sizes and the match scores. */
+.stipple {
+  overflow: hidden;
+  background-image: radial-gradient(
+    rgba(255, 255, 255, 0.13) 0.9px,
+    transparent 1px
+  );
+  background-size: 4px 4px;
+}
+
+.stipple > i {
+  display: block;
+  height: 100%;
+  background-image: radial-gradient(var(--accent-fill) 1px, transparent 1.1px);
+  background-size: 4px 4px;
+  transition: width var(--t-slow) var(--e-out);
+}
+
+/* Copyable command line. */
+.cmd {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  padding: 0 0 0 var(--s-3);
+  font-size: var(--fs-sm);
+}
+
+.cmd code {
+  flex: 1;
+  overflow-x: auto;
+  white-space: nowrap;
+  padding: 11px 0;
+  color: var(--text-1);
+}
+
+.cmd code .sigil {
+  color: var(--accent-500);
+  user-select: none;
+  margin-right: 0.6em;
+}
+
+.cmd button {
+  align-self: stretch;
+  min-width: 78px;
+  padding: 0 var(--s-3);
+  border: 0;
+  border-left: 1px solid var(--line);
+  background: transparent;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    color var(--t-fast) var(--e-out),
+    background var(--t-fast) var(--e-out);
+}
+
+.cmd button:hover {
+  color: var(--text-1);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.cmd button.done {
+  color: var(--accent-500);
+}

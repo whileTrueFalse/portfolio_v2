@@ -1,0 +1,12 @@
+node_modules
+dist
+.vite
+*.local
+.DS_Store
+.vercel
+
+# Personal documents. The CV PDF carries a passport number, home address and
+# date of birth, so nothing of the sort may ever be committed. These live
+# outside this folder now, but the rule stays as a second line of defence.
+uploads/
+*.pdf
